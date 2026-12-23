@@ -398,7 +398,7 @@ export class DasherModel {
     const currentToken = this.rootTokenPath[this.rootTokenPath.length - 1];
     const parentTokens = this.rootTokenPath.slice(0, -1);
 
-    const parentNode = new DasherNode('', 0, NORMALIZATION, null);
+    const parentNode = new DasherNode(parentTokens.at(-1) ?? '', 0, NORMALIZATION, null);
 
     parentNode.context = this.languageModel.createContext();
     for (const token of parentTokens) {

@@ -35,6 +35,16 @@ test("backs up to a written token that is no longer among the top K", () => {
   assert.equal(written.color, 3);
 });
 
+test("gives rebuilt boxes their tokens", () => {
+  const model = new DasherModel({ languageModel });
+  model.init();
+  for (const token of ["b", "c", "a"]) model.makeRoot(model.root.children.find((child) => child.token === token));
+  model.oldRoots = [];
+  const tokens = [model.root.token];
+  while (model.reparentRoot()) tokens.unshift(model.root.token);
+  assert.deepEqual(tokens, ["", "b", "c", "a"]);
+});
+
 test("records each written token's bounds", () => {
   const model = new DasherModel({ languageModel });
   model.init();
