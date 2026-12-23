@@ -83,7 +83,7 @@ export class DasherModel {
     this.outputTokens = [];
 
     // Output items with metadata (for rich output rendering)
-    this.outputItems = []; // [{token, ...}]
+    this.outputItems = []; // [{token, image, lbnd, hbnd}], the bounds as in DasherNode
 
     // Track the last node that was under the crosshair
     // This is used to detect when we enter/exit nodes for output
@@ -141,8 +141,10 @@ export class DasherModel {
   /**
    * Expand a node by creating its children based on language model probabilities.
    * Uses the language model interface: getContinuations(ctx) → [{token, prob, ...}]
+   *
+   * @param keep - A token that gets a child even if it isn't among the top K
    */
-  expandNode(node) {
+  expandNode(node, keep = null) {
     if (node.children) return; // Already expanded
 
     node.children = [];
@@ -180,9 +182,10 @@ export class DasherModel {
     // Apply topK if set
     if (this.topK !== null && continuations.length > this.topK) {
       // Sort by probability descending and take top K
-      continuations = [...continuations]
-        .sort((a, b) => b.prob - a.prob)
-        .slice(0, this.topK);
+      const sorted = [...continuations].sort((a, b) => b.prob - a.prob);
+      continuations = sorted.slice(0, this.topK);
+      const kept = keep !== null && sorted.slice(this.topK).find(c => c.token === keep);
+      if (kept) continuations[this.topK - 1] = kept;
 
       // Renormalize probabilities
       const totalProb = continuations.reduce((sum, c) => sum + c.prob, 0);
@@ -402,7 +405,7 @@ export class DasherModel {
       this.languageModel.enterToken(parentNode.context, token);
     }
 
-    this.expandNode(parentNode);
+    this.expandNode(parentNode, currentToken);
 
     if (!parentNode.children || parentNode.children.length === 0) {
       return null;
@@ -416,6 +419,8 @@ export class DasherModel {
     } else {
       this.root.lbnd = matchingChild.lbnd;
       this.root.hbnd = matchingChild.hbnd;
+      this.root.color ??= matchingChild.color;
+      this.root.image ??= matchingChild.image;
 
       const childIndex = parentNode.children.indexOf(matchingChild);
       parentNode.children[childIndex] = this.root;
@@ -526,7 +531,7 @@ export class DasherModel {
       const node = currentPath[i];
       if (node.token) {
         this.outputTokens.push(node.token);
-        this.outputItems.push({ token: node.token, image: node.image });
+        this.outputItems.push({ token: node.token, image: node.image, lbnd: node.lbnd, hbnd: node.hbnd });
       }
     }
 

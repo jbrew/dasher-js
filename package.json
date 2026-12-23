@@ -1,6 +1,6 @@
 {
   "name": "@jbrew/dasher",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Dasher text entry interface — zooming predictive text via arithmetic coding",
   "type": "module",
   "main": "src/index.js",

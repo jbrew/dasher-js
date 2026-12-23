@@ -82,23 +82,14 @@ export class PPMLanguageModel {
     this.root.count = 0;
 
     this.rootContext = new PPMContext(this.root, 0);
-    this.contexts = new Set();
   }
 
   createContext() {
-    const ctx = this.rootContext.clone();
-    this.contexts.add(ctx);
-    return ctx;
+    return this.rootContext.clone();
   }
 
   cloneContext(ctx) {
-    const newCtx = ctx.clone();
-    this.contexts.add(newCtx);
-    return newCtx;
-  }
-
-  releaseContext(ctx) {
-    this.contexts.delete(ctx);
+    return ctx.clone();
   }
 
   /**
@@ -253,7 +244,6 @@ export class PPMLanguageModel {
         this.learnSymbol(ctx, symbol);
       }
     }
-    this.releaseContext(ctx);
   }
 
   charToSymbol(char) {
