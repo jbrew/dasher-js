@@ -1,6 +1,6 @@
 {
-  "name": "dasher-js",
-  "version": "0.1.0",
+  "name": "@jbrew/dasher",
+  "version": "0.1.1",
   "description": "Dasher text entry interface — zooming predictive text via arithmetic coding",
   "type": "module",
   "main": "src/index.js",
@@ -10,6 +10,9 @@
     "./models": "./src/models/index.js",
     "./codec": "./src/codec/arithmeticCodec.js",
     "./react": "./src/react/index.js"
+  },
+  "scripts": {
+    "test": "node --test"
   },
   "files": [
     "src/",

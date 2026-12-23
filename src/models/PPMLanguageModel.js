@@ -228,7 +228,6 @@ export class PPMLanguageModel {
         const p = Math.floor(sizeOfSlice / symbolsLeft);
         probs[i] += p;
         iToSpend -= p;
-        symbolsLeft--;
       }
     }
 

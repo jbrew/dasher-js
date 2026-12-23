@@ -70,6 +70,10 @@ export function encode(sequence, model) {
     const newLow = low + (range * tokenBounds.lbnd) / WORKING_SCALE;
     const newHigh = low + (range * tokenBounds.hbnd) / WORKING_SCALE;
 
+    if (newHigh <= newLow || newLow >= high) {
+      throw new Error(`Token "${token}" has no room: its probability is about 0, or they sum to more than 1`);
+    }
+
     low = newLow;
     high = newHigh;
 
